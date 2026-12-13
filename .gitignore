@@ -1,4 +1,3 @@
-@"
 # Python virtual environments
 venv/
 .venv/
@@ -6,6 +5,7 @@ venv/
 # Python cache
 __pycache__/
 *.py[cod]
+.pytest_cache/
 
 # Environment variables and secrets
 .env
@@ -20,8 +20,30 @@ __pycache__/
 
 # Logs
 *.log
+prediction_error.txt
+
+# Generated pipeline data
+data/raw/
+data/processed/
+data/quarantine/
+data/gold/
+data/watermark.json
+data/gold_bi_export.parquet
 
 # OS files
 .DS_Store
 Thumbs.db
-"@ | Set-Content .gitignore
+
+# Repaired data and recovery backups
+data/processed_repaired/
+data/processed_backup_*/
+data/gold_backup_*/
+data/gold_pre_rebuild_*/
+data/gold_rebuild_staging_*/
+data/watermark_backup_*.json
+data/watermark_rebuild_staging_*.json
+data/test_silver_idempotency*/
+
+# Local documentation backups
+README_backup.md
+docs/README_backup.md
