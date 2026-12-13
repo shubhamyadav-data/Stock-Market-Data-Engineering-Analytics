@@ -32,6 +32,43 @@ The platform is designed to demonstrate a practical data engineering workflow us
 
 ![Medallion Architecture](docs/screenshots/mermaid-diagram.png)
 
+### Pandera Data Validation Flow
+
+```text
+       Yahoo Finance
+             |
+             v
+    Stock Data Extraction
+             |
+             v
+     Bronze - Raw Archive
+             |
+             v
+     Pandera Validation
+             |
+        +----+----+
+        |         |
+        v         v
+   Silver Layer  Quarantine
+   Parquet Data  Invalid Data
+        |
+        v
+     Gold Layer
+ Analytical Datasets
+        |
+        v
+  Lakehouse Reader
+        |
+   +----+-----+
+   |          |
+   v          v
+Local       Optional AWS
+Parquet     S3 / Glue / Athena
+   |
+   v
+Streamlit Dashboard
+```
+
 ### Architecture Overview
 
 The pipeline follows the **Medallion Architecture** to organize stock market data into progressively refined layers.
