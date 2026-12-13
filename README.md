@@ -28,6 +28,14 @@ The platform is designed to demonstrate a practical data engineering workflow us
 
 ---
 
+## 🚀 Live Demo
+
+**Try the Stock Market Data Engineering & Analytics Platform:**
+
+[**Open Live App – Stock Market Data Engineering & Analytics Platform**](https://stock-market-data-analytics.streamlit.app/)
+
+---
+
 ## 🏗️ Data Pipeline Architecture
 
 ![Medallion Architecture](docs/screenshots/mermaid-diagram.png)
