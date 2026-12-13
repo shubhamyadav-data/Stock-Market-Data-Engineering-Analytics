@@ -1,193 +1,384 @@
-# NSE Stock Market Data Pipeline
+# Stock Market Data Engineering & Analytics
 
-An end-to-end **Data Engineering and Quantitative Analytics platform** for NSE-listed equities. The pipeline extracts historical OHLCV market data from Yahoo Finance, validates records with **Pandera**, and organizes the data into a **Bronze -> Silver -> Gold** Parquet lakehouse.
+An end-to-end **Data Engineering and Quantitative Analytics platform** for NSE-listed equities. This project extracts historical stock market data, validates and transforms OHLCV records, and organizes them into a **Bronze → Silver → Gold Parquet Lakehouse**.
 
-It supports incremental per-ticker extraction, watermark tracking, duplicate handling, data-quality quarantine, and local analytics through **PyArrow**. An optional AWS integration supports S3 storage and querying through AWS Glue and Athena.
+It combines an incremental ETL pipeline, data quality validation using Pandera, Parquet-based storage, analytical data access, and an interactive Streamlit dashboard.
 
-A **10-tab Streamlit dashboard** provides market analysis, technical indicators, experimental forecasting, news and sentiment, portfolio analysis, and pipeline monitoring.
+The pipeline primarily supports local Parquet storage, with optional AWS S3, Glue, and Athena integration.
 
-## Architecture
+---
 
-```text
-Yahoo Finance
-     |
-     v
-Bronze - Raw Extraction Archive
-     |
-     v
-Pandera Data Validation
-     |                 |
-     v                 v
-Silver - Parquet     Quarantine
-     |
-     v
-Gold - Analytical Data
-     |
-     v
-Lakehouse Reader
-     |
-     +---- Local PyArrow
-     |
-     +---- Optional AWS Athena / Glue
-     |
-     v
-Streamlit Dashboard
-```
+## 📌 Project Overview
 
-## Technology Stack
+The platform is designed to demonstrate a practical data engineering workflow using stock market data.
 
-- **Language:** Python
-- **Data Processing:** Pandas, NumPy, PyArrow
-- **Data Quality:** Pandera
-- **Storage:** Apache Parquet
-- **Incremental Processing:** Per-ticker watermarks
-- **Dashboard:** Streamlit and Plotly
-- **Market Data:** Yahoo Finance (`yfinance`)
-- **Cloud (Optional):** AWS S3, Glue, Athena
-- **Testing:** Pytest
+**Key capabilities:**
 
-## Project Structure
+- Historical OHLCV data extraction using Yahoo Finance.
+- Incremental data extraction with per-ticker watermark tracking.
+- Data validation using Pandera.
+- Duplicate and invalid-record handling.
+- Quarantine storage for validation failures.
+- Bronze, Silver, and Gold data lakehouse layers.
+- Parquet storage with Snappy compression.
+- PyArrow-powered analytical data access.
+- Interactive stock market analytics dashboard.
+- Optional AWS S3, Glue Data Catalog, and Athena integration.
+- Automated testing using Pytest.
+
+---
+
+## 🏗️ Data Pipeline Architecture
+
+![Medallion Architecture](docs\screenshots\mermaid-diagram.png")
+
+### Architecture Overview
+
+The pipeline follows the **Medallion Architecture** to organize stock market data into progressively refined layers.
+
+- **Data Ingestion:** Extracts historical OHLCV data from Yahoo Finance using Python.
+- **Bronze Layer:** Stores raw stock market data for downstream processing.
+- **Silver Layer:** Applies Pandera schema validation and stores valid records in compressed Parquet format.
+- **Quarantine:** Separates invalid records for inspection and troubleshooting.
+- **Gold Layer:** Organizes processed data for analytical consumption.
+- **Data Consumption:** Uses the Lakehouse Reader and PyArrow to access local Parquet data for the Streamlit dashboard.
+- **Optional Cloud Integration:** Supports AWS S3, Glue Data Catalog, and Athena for cloud-based storage and querying.
+
+**Data Quality:** Invalid records are isolated rather than being treated as validated Silver data.
+
+### Data Flow
+
+1. **Extraction:** Historical stock market data is retrieved from Yahoo Finance.
+2. **Bronze:** Raw extracted data is stored for processing.
+3. **Transformation:** Data is cleaned and prepared for validation.
+4. **Validation:** Pandera checks data types, null values, positive prices, volume constraints, OHLC relationships, and uniqueness.
+5. **Quarantine:** Invalid records are separated and stored for inspection.
+6. **Silver:** Validated records are stored in Parquet format.
+7. **Gold:** Analytics-ready datasets are prepared for downstream analysis.
+8. **Consumption:** The lakehouse reader provides data to the Streamlit dashboard through local Parquet or optional AWS integration.
+
+---
+
+## 📸 Project Screenshots
+
+The following screenshots demonstrate the dashboard and its main capabilities.
+
+### 1. Dashboard Overview
+
+![Dashboard Summary](docs/screenshots/01_dashboard_summary_key_metrics.png)
+
+### 2. Interactive Candlestick Chart
+
+![Interactive Candlestick Chart](docs/screenshots/02_interactive_candlestick_chart_ma_rsi_macd_volume.png)
+
+### 3. Technical Indicators
+
+![Technical Indicators](docs/screenshots/03_technical_indicators_rsi_macd_stochastic.png)
+
+### 4. News & Sentiment Analysis
+
+![News Sentiment Analysis](docs/screenshots/04_news_sentiment_vader_analysis.png)
+
+### 5. Paper Trading Portfolio
+
+![Paper Trading Portfolio](docs/screenshots/05_paper_trading_portfolio.png)
+
+### 6. Stock Comparison
+
+![Stock Comparison](docs/screenshots/06_stock_comparison_jsw_vs_tata_steel.png)
+
+### 7. Pipeline Health & Observability
+
+![Pipeline Health](docs/screenshots/07_pipeline_health_lakehouse_observability.png)
+
+---
+
+## 🛠️ Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Python 3.11 |
+| Data Extraction | Yahoo Finance, yfinance |
+| Data Processing | Pandas, NumPy |
+| Data Validation | Pandera |
+| Storage Format | Apache Parquet |
+| Analytical Processing | PyArrow |
+| Data Engineering | ETL, Incremental Loading, Watermarks |
+| Dashboard | Streamlit |
+| Visualization | Plotly |
+| News Sentiment | VADER |
+| Cloud Integration | AWS S3, Glue, Athena (optional) |
+| Testing | Pytest |
+| Version Control | Git, GitHub |
+
+---
+
+## 📂 Project Structure
 
 ```text
 stock-market-data-pipeline/
-|
-+-- src/
-|   +-- app.py
-|   +-- main.py
-|   +-- config.py
-|   +-- fetcher.py
-|   +-- validator.py
-|   +-- storage.py
-|   +-- gold_layer.py
-|   +-- lakehouse_reader.py
-|   +-- news.py
-|
-+-- data/
-|   +-- nifty100_symbols.txt
-|
-+-- docs/
-|   +-- README.md
-|
-+-- scripts/
-+-- tests/
-+-- .github/
-+-- .env.example
-+-- requirements.txt
-+-- README.md
+│
+├── .github/
+│   └── workflows/
+│       └── daily_etl.yml
+│
+├── data/
+│   └── nifty100_symbols.txt
+│
+├── docs/
+│   └── screenshots/
+│       ├── 01_dashboard_summary_key_metrics.png
+│       ├── 02_interactive_candlestick_chart_ma_rsi_macd_volume.png
+│       ├── 03_technical_indicators_rsi_macd_stochastic.png
+│       ├── 04_news_sentiment_vader_analysis.png
+│       ├── 05_paper_trading_portfolio.png
+│       ├── 06_stock_comparison_jsw_vs_tata_steel.png
+│       └── 07_pipeline_health_lakehouse_observability.png
+│
+├── scripts/
+│   └── repair_silver.py
+│
+├── src/
+│   ├── app.py
+│   ├── config.py
+│   ├── dashboard.py
+│   ├── fetcher.py
+│   ├── gold_layer.py
+│   ├── lakehouse_reader.py
+│   ├── main.py
+│   ├── news.py
+│   ├── storage.py
+│   └── validator.py
+│
+├── tests/
+│   ├── test_fetcher.py
+│   ├── test_lakehouse_reader.py
+│   ├── test_news.py
+│   └── test_pipeline.py
+│
+├── .env.example
+├── .gitignore
+├── .gitattributes
+├── requirements.txt
+└── README.md
 ```
 
-Generated market data, watermarks, and local recovery files are kept outside version control.
+---
 
-## Getting Started
+## ⚙️ Installation & Setup
 
-### 1. Requirements
+### 1. Clone the Repository
 
-- Python 3.11 or newer
-- Git
-- Internet connection for Yahoo Finance data extraction
-
-### 2. Clone the repository
-
-```powershell
+```bash
 git clone https://github.com/shubhamyadav-data/Project-2.git
 cd Project-2
 ```
 
-### 3. Create and activate a virtual environment
+### 2. Create a Virtual Environment
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+```bash
+python -m venv venv
 ```
 
-### 4. Install dependencies
+Activate it on Windows:
 
 ```powershell
-python -m pip install -r requirements.txt
+.\venv\Scripts\Activate.ps1
 ```
 
-### 5. Run the pipeline locally
+### 3. Install Dependencies
 
-Example: extract data for two NSE-listed companies over the 2024 calendar year.
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### 4. Configure Environment Variables
+
+Create your local `.env` file using the example:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Configure AWS-related variables only if using the optional AWS integration.
+
+Never commit credentials, access keys, or private API keys.
+
+---
+
+## 🚀 Running the Data Pipeline
+
+Run the ETL pipeline from the project root:
 
 ```powershell
 python -m src.main --symbols RELIANCE.NS TCS.NS --start 2024-01-01 --end 2025-01-01
 ```
 
-**Note:** The `--end` date is exclusive. Use `2025-01-01` to include data through December 31, 2024.
+The pipeline processes the requested stock symbols and stores the resulting datasets in the configured local data directories.
 
-By default, the pipeline runs locally and stores its output under `data/`:
+### Incremental Processing
 
-- Raw extraction archives: `data/raw/`
-- Active Silver Parquet layer: `data/processed_repaired/`
-- Rejected records: `data/quarantine/`
-- Gold analytical layer: `data/gold/`
-- Incremental extraction state: `data/watermark.json`
+The pipeline supports incremental extraction using per-ticker watermark tracking.
 
-### 6. Launch the dashboard
+This helps avoid unnecessary repeated extraction and supports processing new market data.
+
+---
+
+## 🥉 Bronze → 🥈 Silver → 🥇 Gold Lakehouse
+
+### Bronze Layer – Raw Data
+
+Stores extracted stock market data before downstream processing.
+
+### Silver Layer – Validated Data
+
+Stores cleaned and validated OHLCV data in Parquet format.
+
+Features include:
+
+- Schema validation.
+- Data type coercion.
+- Positive stock price checks.
+- Non-negative volume checks.
+- OHLC relationship validation.
+- Unique ticker and trading date checks.
+- Quarantine handling for validation failures.
+
+### Gold Layer – Analytics-Ready Data
+
+Organizes processed datasets for analytical consumption and dashboard use.
+
+---
+
+## 🔍 Data Quality & Validation
+
+The project uses **Pandera** to validate stock market OHLCV datasets.
+
+Validation rules include:
+
+| Validation | Rule |
+|---|---|
+| Ticker | Required string |
+| Trade Date | Required UTC datetime |
+| Open | Greater than zero |
+| High | Greater than zero |
+| Low | Greater than zero |
+| Close | Greater than zero |
+| Adjusted Close | Greater than zero |
+| Volume | Greater than or equal to zero |
+| High / Low | High must be greater than or equal to Low |
+| OHLC | High and Low must contain Open and Close |
+| Uniqueness | Ticker + Trade Date |
+
+When validation fails, invalid records are identified and sent to the quarantine process instead of being treated as valid Silver data.
+
+Implementation:
+- `src/validator.py`
+- `src/storage.py`
+
+---
+
+## 📊 Interactive Dashboard
+
+Launch the Streamlit application:
 
 ```powershell
 streamlit run src/app.py
 ```
 
-The dashboard uses local Silver Parquet data by default. Historical data can fall back to Yahoo Finance when the local lakehouse data is unavailable. Live market information and supplementary company data are also retrieved through Yahoo Finance.
+The dashboard provides 12 analytical sections:
 
-## Incremental Data Processing
+1. Summary
+2. Chart
+3. Technicals
+4. Fundamentals
+5. News & Sentiment
+6. Signals
+7. Earnings
+8. Portfolio / Paper Trading
+9. Stock Comparison
+10. Calculator
+11. Market Overview
+12. Pipeline Health
 
-The pipeline tracks extraction progress using per-ticker watermarks.
+The dashboard provides market visualization, technical analysis, portfolio tracking, comparative analysis, and pipeline observability.
 
-On subsequent runs, it determines the next extraction date for each ticker, avoiding unnecessary reprocessing of previously loaded dates. Validated records are merged into the Silver layer with duplicate handling.
+---
 
-## Data Quality
+## ☁️ Optional AWS Integration
 
-Pandera validation checks incoming market data before it enters the Silver layer.
+The project includes optional cloud data access components.
 
-Invalid records are separated into quarantine storage rather than being included in the validated dataset.
+| AWS Service | Purpose |
+|---|---|
+| Amazon S3 | Cloud-based data storage |
+| AWS Glue | Data Catalog |
+| Amazon Athena | SQL querying over S3 data |
 
-The project includes tests covering extraction, validation, incremental processing, storage behavior, Gold-layer calculations, news handling, and local/AWS execution options.
+AWS integration requires appropriate AWS credentials, permissions, region configuration, and configured S3 and Glue resources.
 
-Run the test suite:
+**Note:** Local Parquet storage with PyArrow is the primary data access option. AWS Athena is an optional integration and requires separate configuration.
+
+---
+
+## 🧪 Testing
+
+Run the automated test suite:
 
 ```powershell
-python -m pytest -q
+python -m pytest -v
 ```
 
-## News and Sentiment
+The tests cover pipeline functionality, data fetching, lakehouse reading, and news-related functionality.
 
-The dashboard supports NewsAPI through the `NEWSAPI_KEY` environment variable.
+---
 
-Without a NewsAPI key, the application can use fallback sources such as Yahoo Finance news and Google News RSS.
+## 🔐 Security & Configuration
 
-To configure optional environment variables, copy `.env.example` to `.env` and add the relevant values.
+- Sensitive environment files are excluded through `.gitignore`.
+- `.env.example` provides configuration placeholders.
+- AWS credentials should be supplied through a secure local configuration.
+- Generated data and temporary files are excluded from version control where configured.
 
-## Optional AWS Integration
+---
 
-AWS is optional. The default workflow runs locally and does not provision cloud resources.
+## 🎯 Learning Outcomes
 
-To enable S3 uploads and Glue table registration, configure an existing S3 bucket and AWS credentials.
+This project demonstrates practical implementation of:
 
-Example:
+- Python-based ETL pipeline development.
+- Incremental data extraction.
+- Data validation and quality checks.
+- Bronze, Silver, and Gold lakehouse architecture.
+- Parquet-based analytical storage.
+- Data quarantine and error handling.
+- PyArrow data access.
+- Dashboard development with Streamlit.
+- Optional cloud data integration.
+- Automated testing and Git-based version control.
 
-```powershell
-$env:STOCK_LAKE_BUCKET = "your-existing-bucket"
-$env:GLUE_DATABASE = "market_data_db"
-$env:GLUE_TABLE = "daily_ohlcv"
-$env:AWS_REGION = "ap-south-1"
+---
 
-python -m src.main --symbols RELIANCE.NS TCS.NS --start 2024-01-01 --end 2025-01-01 --upload-to-aws
-```
+## 🔮 Future Improvements
 
-The dashboard also supports an optional **AWS Athena (S3 Glue)** data source when the required AWS resources and credentials are configured.
+- Apache Airflow orchestration.
+- Apache Spark / PySpark processing.
+- Advanced data quality reporting.
+- Expanded cloud-native lakehouse architecture.
+- Automated pipeline scheduling and monitoring.
+- Additional analytical datasets and reporting.
 
-## Important Notes
+---
 
-- AWS is not required to run the pipeline locally.
-- Historical market data is subject to Yahoo Finance availability.
-- Forecasting features are experimental and should not be treated as investment advice.
-- Optional integrations require their respective credentials and configuration.
-
-## Author
+## 👨‍💻 Author
 
 **Shubham Yadav**
 
+Data Engineering | Python | SQL | ETL | Data Analytics | Cloud Data Engineering
+
 GitHub: [shubhamyadav-data](https://github.com/shubhamyadav-data)
+
+---
+
+*Built as a hands-on Data Engineering and Analytics portfolio project.*

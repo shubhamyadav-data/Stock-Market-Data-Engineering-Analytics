@@ -105,7 +105,7 @@ sentiment_analyzer = SentimentIntensityAnalyzer()
 #  PAGE CONFIG
 # ══════════════════════════════════════════════════════════════════════
 st.set_page_config(
-    page_title="Stock Price  Prediction",
+    page_title="Stock Market DataEngineering & Analytics",
     page_icon="📈",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -1764,7 +1764,7 @@ with header_col1:
             <div style="font-size:2.8rem;">📈</div>
             <div>
                 <div style="font-size:1.75rem;font-weight:800;color:#f0f6fc;letter-spacing:-0.02em;background:linear-gradient(135deg,#58a6ff,#a371f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
-                    Stock Price Prediction & Analysis
+                    Stock Market Data Engineering & Analytics
                 </div>
                 <div style="font-size:0.85rem;color:#8b949e;margin-top:4px;display:flex;align-items:center;gap:12px;">
                     <span style="display:flex;align-items:center;gap:6px;"><span style="width:6px;height:6px;background:#3fb950;border-radius:50%;"></span>Powered by Python ETL · Pandera · Apache Parquet · AWS S3 &amp; Athena</span>
@@ -3449,7 +3449,10 @@ with tab_comparison:
                     '1Y Return': f'{yr_ret:+.2f}%',
                     '6M Return': f'{sixm_ret:+.2f}%',
                     'Div Yield': f'{div_yield*100:.2f}%' if div_yield else "N/A",
-                    'Ex-Div Date': inf.get('exDividendDate', 'N/A')[:10] if inf.get('exDividendDate') else 'N/A',
+                    'Ex-Div Date': (
+    pd.to_datetime(inf.get('exDividendDate'), unit='s').strftime('%Y-%m-%d')
+    if inf.get('exDividendDate') else 'N/A'
+),
                     'Payout Ratio': safe_format(inf.get('payoutRatio'))
                 })
             st.dataframe(pd.DataFrame(rows_ret), use_container_width=True, hide_index=True)
