@@ -30,7 +30,7 @@ The platform is designed to demonstrate a practical data engineering workflow us
 
 ## 🏗️ Data Pipeline Architecture
 
-![Medallion Architecture](docs\screenshots\mermaid-diagram.png")
+![Medallion Architecture](docs/screenshots/mermaid-diagram.png)
 
 ### Architecture Overview
 
